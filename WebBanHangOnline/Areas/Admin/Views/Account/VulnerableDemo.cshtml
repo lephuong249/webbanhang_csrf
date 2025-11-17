@@ -1,0 +1,99 @@
+@{
+    ViewBag.Title = "CSRF Vulnerable Demo";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="content-wrapper">
+    <div class="content-header">
+        <div class="container-fluid">
+            <div class="row mb-2">
+                <div class="col-sm-6">
+                    <h1 class="m-0">CSRF Demo - Change Password</h1>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <section class="content">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card card-warning">
+                        <div class="card-header">
+                            <h3 class="card-title">⚠️ Vulnerable Form (No CSRF Protection)</h3>
+                        </div>
+                        <div class="card-body">
+                            @using (Html.BeginForm("VulnerableChangePassword", "Account", FormMethod.Post, new { id = "vulnerableForm" }))
+                            {
+                                <!-- INTENTIONALLY NO @Html.AntiForgeryToken() -->
+                                <div class="form-group">
+                                    <label>New Password:</label>
+                                    <input type="password" name="newPassword" class="form-control" placeholder="Enter new password" required />
+                                </div>
+                                <button type="submit" class="btn btn-danger">Change Password (Vulnerable)</button>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="card card-success">
+                        <div class="card-header">
+                            <h3 class="card-title">✅ Protected Form (With CSRF Protection)</h3>
+                        </div>
+                        <div class="card-body">
+                            @using (Html.BeginForm("ProtectedChangePassword", "Account", FormMethod.Post, new { id = "protectedForm" }))
+                            {
+                                @Html.AntiForgeryToken() <!-- CSRF Protection -->
+                                <div class="form-group">
+                                    <label>New Password:</label>
+                                    <input type="password" name="newPassword" class="form-control" placeholder="Enter new password" required />
+                                </div>
+                                <button type="submit" class="btn btn-success">Change Password (Protected)</button>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="alert alert-info">
+                        <h5>🔍 CSRF Demo Instructions:</h5>
+                        <ol>
+                            <li>Use the vulnerable form to test CSRF attack</li>
+                            <li>Create a malicious webpage that submits to the vulnerable endpoint</li>
+                            <li>Compare with the protected form that has anti-forgery token</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script>
+$(document).ready(function() {
+    $('#vulnerableForm').submit(function(e) {
+        e.preventDefault();
+        $.post($(this).attr('action'), $(this).serialize())
+        .done(function(data) {
+            alert('Response: ' + JSON.stringify(data));
+        })
+        .fail(function() {
+            alert('Request failed');
+        });
+    });
+
+    $('#protectedForm').submit(function(e) {
+        e.preventDefault();
+        $.post($(this).attr('action'), $(this).serialize())
+        .done(function(data) {
+            alert('Response: ' + JSON.stringify(data));
+        })
+        .fail(function() {
+            alert('Request failed');
+        });
+    });
+});
+</script>
